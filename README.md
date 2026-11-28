@@ -2,9 +2,9 @@
 
 Android-App für Technikinteressierte im LCARS-Design (Star Trek: TNG/Voyager).
 
-| Speedtest | WiFi Scanner | Atomuhr |
-|---|---|---|
-| ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_speedtest.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_wifi.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_clock.png) |
+| Speedtest | WiFi Scanner | Atomuhr | Zeitwaage |
+|---|---|---|---|
+| ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_speedtest.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_wifi.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_clock.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timegrapher.png) |
 
 ## Funktionen
 
@@ -21,6 +21,10 @@ Android-App für Technikinteressierte im LCARS-Design (Star Trek: TNG/Voyager).
 3. **Atomuhr:** gleicht die Uhr in der Kopfzeile per SNTP mit den Stratum-1-Zeitservern der
    Physikalisch-Technischen Bundesanstalt (`ptbtime1–3.ptb.de`) ab. Angezeigt werden Offset,
    Laufzeit und Genauigkeit.
+4. **Zeitwaage:** misst über das Mikrofon die Gangabweichung mechanischer Uhren. Erkennt die
+   Schlagzahl (18.000–36.000 A/h) automatisch und zeigt Gang (s/Tag, COSC-Bereich markiert),
+   Taktabweichung je Schlag und Abfallfehler (ms) als Zahl, Skala und klassische
+   Zeitwaagen-Spur. Die Auswertung ist mit synthetischen Uhrensignalen getestet.
 
 ## Build
 

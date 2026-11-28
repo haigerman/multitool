@@ -13,6 +13,10 @@ import me.winterkind.multitool.clock.ClockState
 import me.winterkind.multitool.clock.ClockViewModel
 import me.winterkind.multitool.clock.SntpResult
 import me.winterkind.multitool.speedtest.Phase
+import me.winterkind.multitool.timegrapher.BeatResult
+import me.winterkind.multitool.timegrapher.TimegrapherScreen
+import me.winterkind.multitool.timegrapher.TimegrapherState
+import me.winterkind.multitool.timegrapher.TracePoint
 import me.winterkind.multitool.speedtest.PingResult
 import me.winterkind.multitool.speedtest.SpeedtestScreen
 import me.winterkind.multitool.speedtest.SpeedtestState
@@ -55,17 +59,7 @@ class ScreenshotTest {
             WifiNetwork("Holodeck", "aa:bb:cc:00:11:24", -70, 6115, 33, Band.B6, 160, "WPA3", "Wi-Fi 6E"),
             WifiNetwork("‹verborgen›", "aa:bb:cc:00:11:25", -84, 2462, 11, Band.B24, 40, "Offen", null),
         )
-        val owner = object : ActivityResultRegistryOwner {
-            override val activityResultRegistry = object : ActivityResultRegistry() {
-                override fun <I, O> onLaunch(
-                    requestCode: Int,
-                    contract: ActivityResultContract<I, O>,
-                    input: I,
-                    options: ActivityOptionsCompat?,
-                ) = Unit
-            }
-        }
-        CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) {
+        WithFakeResultRegistry {
         LcarsFrame(Section.WIFI, {}, 0, false) {
             WifiScreen(
                 WifiState(networks = nets, band = Band.ALL, lastScanMs = 1_700_000_000_000),
@@ -93,6 +87,29 @@ class ScreenshotTest {
     }
 
     @Test
+    fun timegrapher() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_6.copy(screenHeight = 3000))
+        paparazzi.snapshot {
+            // Synthetic trace: +7.5 s/d, 0.6 ms beat error, slight noise
+            val period = 0.125
+            val trace = (0 until 240).map { k ->
+                val t = k * period
+                val dev = t * 7.5 / 86400 * 1000 + (if (k % 2 == 0) 0.3 else -0.3) + kotlin.math.sin(k * 1.7) * 0.05
+                TracePoint(t, dev, k % 2 == 0)
+            }
+            val result = BeatResult(28800, 7.5, 0.6, 236, 0.98, 0.08, trace)
+            WithFakeResultRegistry {
+            LcarsFrame(Section.TIMEGRAPHER, {}, 0, false) {
+                TimegrapherScreen(
+                    TimegrapherState(running = true, detectedBph = 28800, level = 0.55f, elapsedSec = 31.0, ticksHeard = 236, result = result, rawSource = true),
+                    onToggle = {}, onCycleBph = {}, permissionCheck = { true },
+                )
+            }
+            }
+        }
+    }
+
+    @Test
     fun clock() = paparazzi.snapshot {
         val r = SntpResult("ptbtime1.ptb.de", "192.53.103.108", 1234, 18, 1, "PTB")
         val state = ClockState(offsetMs = 1234, synced = true, last = r, lastSyncWallMs = 1_700_000_000_000,
@@ -108,4 +125,20 @@ class ScreenshotTest {
             LcarsFrame(Section.CLOCK, {}, 0, false) { ClockScreen(ClockViewModel(), ClockState()) }
         }
     }
+}
+
+/** Permission launchers need an ActivityResultRegistryOwner, which Paparazzi does not provide. */
+@androidx.compose.runtime.Composable
+private fun WithFakeResultRegistry(content: @androidx.compose.runtime.Composable () -> Unit) {
+    val owner = object : ActivityResultRegistryOwner {
+        override val activityResultRegistry = object : ActivityResultRegistry() {
+            override fun <I, O> onLaunch(
+                requestCode: Int,
+                contract: ActivityResultContract<I, O>,
+                input: I,
+                options: ActivityOptionsCompat?,
+            ) = Unit
+        }
+    }
+    CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) { content() }
 }

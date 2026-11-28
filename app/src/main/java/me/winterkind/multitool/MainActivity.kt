@@ -17,6 +17,8 @@ import me.winterkind.multitool.clock.ClockScreen
 import me.winterkind.multitool.clock.ClockViewModel
 import me.winterkind.multitool.speedtest.SpeedtestScreen
 import me.winterkind.multitool.speedtest.SpeedtestViewModel
+import me.winterkind.multitool.timegrapher.TimegrapherScreen
+import me.winterkind.multitool.timegrapher.TimegrapherViewModel
 import me.winterkind.multitool.ui.Lcars
 import me.winterkind.multitool.wifi.WifiScreen
 import me.winterkind.multitool.wifi.bandColor
@@ -26,12 +28,14 @@ enum class Section(val code: String, val title: String) {
     SPEEDTEST("01-Speed", "Speedtest"),
     WIFI("02-WLAN", "WiFi Scanner"),
     CLOCK("03-Zeit", "Atomuhr"),
+    TIMEGRAPHER("04-Gang", "Zeitwaage"),
 }
 
 class MainActivity : ComponentActivity() {
     private val clockVm: ClockViewModel by viewModels()
     private val speedVm: SpeedtestViewModel by viewModels()
     private val wifiVm: WifiViewModel by viewModels()
+    private val timegrapherVm: TimegrapherViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -42,6 +46,12 @@ class MainActivity : ComponentActivity() {
         setContent { App() }
     }
 
+    override fun onStop() {
+        super.onStop()
+        // Never keep the microphone open in the background.
+        timegrapherVm.stop()
+    }
+
     @Composable
     private fun App() {
         var section by rememberSaveable { mutableStateOf(Section.SPEEDTEST) }
@@ -49,13 +59,17 @@ class MainActivity : ComponentActivity() {
         val wifi by wifiVm.state.collectAsStateWithLifecycle()
         val wifiDetail = section == Section.WIFI && wifi.selected != null
         BackHandler(section != Section.SPEEDTEST) {
-            if (wifiDetail) wifiVm.closeDetail() else section = Section.SPEEDTEST
+            if (wifiDetail) wifiVm.closeDetail() else {
+                timegrapherVm.stop()
+                section = Section.SPEEDTEST
+            }
         }
 
         LcarsFrame(
             section,
             onSelect = {
                 if (it == section && wifiDetail) wifiVm.closeDetail()
+                if (it != Section.TIMEGRAPHER) timegrapherVm.stop() // release the microphone
                 section = it
             },
             offsetMs = clock.offsetMs,
@@ -70,6 +84,10 @@ class MainActivity : ComponentActivity() {
                 }
                 Section.WIFI -> WifiScreen(wifiVm, wifi)
                 Section.CLOCK -> ClockScreen(clockVm, clock)
+                Section.TIMEGRAPHER -> {
+                    val s by timegrapherVm.state.collectAsStateWithLifecycle()
+                    TimegrapherScreen(timegrapherVm, s)
+                }
             }
         }
     }

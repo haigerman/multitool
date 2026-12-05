@@ -108,14 +108,14 @@ private fun Header(code: String, offsetMs: Long, synced: Boolean, color: Color) 
 
 @Composable
 private fun Sidebar(selected: Section, onSelect: (Section) -> Unit, accent: Color) {
-    val colors = listOf(Lcars.Peach, Lcars.Lilac, Lcars.Periwinkle, Lcars.Sky, Lcars.Gold)
+    val colors = listOf(Lcars.Peach, Lcars.Lilac, Lcars.Periwinkle, Lcars.Sky, Lcars.Gold, Lcars.Mars)
     Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Lcars.Gap)) {
         Section.entries.forEachIndexed { i, s ->
             LcarsBlock(
                 label = s.title,
                 color = colors[i % colors.size],
                 selected = s == selected,
-                height = 64.dp,
+                height = 56.dp,
                 onClick = { onSelect(s) },
             )
         }

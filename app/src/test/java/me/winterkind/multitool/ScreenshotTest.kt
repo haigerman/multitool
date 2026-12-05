@@ -14,6 +14,13 @@ import me.winterkind.multitool.clock.ClockViewModel
 import me.winterkind.multitool.clock.SntpResult
 import me.winterkind.multitool.speedtest.Phase
 import me.winterkind.multitool.timegrapher.BeatResult
+import me.winterkind.multitool.timer.IntervalPreset
+import me.winterkind.multitool.timer.IntervalSchedule
+import me.winterkind.multitool.timer.RunState
+import me.winterkind.multitool.timer.TimerScreen
+import me.winterkind.multitool.timer.TimerScreenMode
+import me.winterkind.multitool.timer.TimerUiState
+import me.winterkind.multitool.timer.phaseColor
 import me.winterkind.multitool.tuner.GuitarTuning
 import me.winterkind.multitool.tuner.TunerScreen
 import me.winterkind.multitool.tuner.TunerState
@@ -134,6 +141,35 @@ class ScreenshotTest {
     fun tunerInTune() {
         val g = GuitarTuning.STANDARD[3]
         tunerShot(TuningReading(g, g.frequency * 1.0005, 0.9), setOf(6, 5, 4, 3))
+    }
+
+    private val timerPresets = IntervalPreset.DEFAULTS + IntervalPreset(4, "Morgendehnen Rücken", 30, 12, 45, 15)
+
+    @Test
+    fun timerList() = paparazzi.snapshot {
+        LcarsFrame(Section.TIMER, {}, 0, false) {
+            TimerScreen(TimerUiState(presets = timerPresets), {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+        }
+    }
+
+    @Test
+    fun timerEditor() = paparazzi.snapshot {
+        LcarsFrame(Section.TIMER, {}, 0, false) {
+            TimerScreen(
+                TimerUiState(presets = timerPresets, mode = TimerScreenMode.EDIT, draft = timerPresets[3]),
+                {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
+            )
+        }
+    }
+
+    @Test
+    fun timerRunning() = paparazzi.snapshot {
+        val p = IntervalPreset.DEFAULTS[0]
+        val elapsed = 10_000L + 30_000 * 2 + 7_400 // round 3, 12.6 s left
+        val run = RunState(p, IntervalSchedule(p).positionAt(elapsed), elapsed, paused = false, finished = false)
+        LcarsFrame(Section.TIMER, {}, 0, false, accent = phaseColor(run.position.phase)) {
+            TimerScreen(TimerUiState(presets = timerPresets, mode = TimerScreenMode.RUN, run = run), {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+        }
     }
 
     @Test

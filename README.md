@@ -2,9 +2,9 @@
 
 Android-App für Technikinteressierte im LCARS-Design (Star Trek: TNG/Voyager).
 
-| Speedtest | WiFi Scanner | Atomuhr | Zeitwaage | Gitarre |
-|---|---|---|---|---|
-| ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_speedtest.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_wifi.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_clock.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timegrapher.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_tunerTooLow.png) |
+| Speedtest | WiFi Scanner | Atomuhr | Zeitwaage | Gitarre | Intervall |
+|---|---|---|---|---|---|
+| ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_speedtest.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_wifi.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_clock.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timegrapher.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_tunerTooLow.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timerRunning.png) |
 
 ## Funktionen
 
@@ -31,6 +31,11 @@ Android-App für Technikinteressierte im LCARS-Design (Star Trek: TNG/Voyager).
    sichtbar;
    Tonhöhe per YIN-Algorithmus, Saite wird automatisch erkannt. Zeigt Abweichung in Cent,
    „zu tief / gestimmt / zu hoch“ und welche Saiten bereits gestimmt sind.
+6. **Intervall:** Intervall-Timer für Sport und Dehnübungen. Presets mit Name, Aufwärmzeit,
+   Durchläufen, Rundendauer und Pause anlegen, ändern und löschen (lokal gespeichert, drei
+   Vorlagen: Tabata, Dehnen, HIIT 40/20). Großer Countdown mit Phasenfarbe, Ablauf- und
+   Rundenanzeige, Pause/Überspringen/Stopp. Eigene, im Code erzeugte Signaltöne im Stil einer
+   Bordkonsole: Los, Pause, Countdown in den letzten 3 Sekunden, Abschluss.
 
 ## Build
 

@@ -38,9 +38,6 @@ class TunerViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         const val SAMPLE_RATE = 48_000
-        /** Readings with lower YIN clarity are noise, speech or several strings at once. */
-        const val MIN_CLARITY = 0.85
-        private const val HOLD_MS = 2500L
         private const val IN_TUNE_HOLD_MS = 700L
     }
 
@@ -69,11 +66,10 @@ class TunerViewModel(app: Application) : AndroidViewModel(app) {
                 _state.update { it.copy(running = false, error = "Mikrofon konnte nicht geöffnet werden") }
                 return@launch
             }
-            val detector = PitchDetector(SAMPLE_RATE)
+            val tracker = TunerTracker(SAMPLE_RATE)
+            val detector = tracker.detector
             val shorts = ShortArray(2048)
             val floats = FloatArray(shorts.size)
-            val recent = ArrayDeque<TuningReading>()
-            var lastHeard = 0L
             var inTuneSince = 0L
             var inTuneString = -1
             try {
@@ -86,23 +82,9 @@ class TunerViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     for (i in 0 until n) floats[i] = shorts[i] / 32768f
                     val now = System.currentTimeMillis()
-                    val pitch = detector.process(floats, n)?.takeIf { it.clarity >= MIN_CLARITY }
-                    val reading = pitch?.let { GuitarTuning.detect(it.frequency) }
-
-                    if (reading != null) {
-                        // A different string resets the smoothing immediately.
-                        if (recent.isNotEmpty() && recent.last().string != reading.string) recent.clear()
-                        recent.addLast(reading)
-                        if (recent.size > 5) recent.removeFirst()
-                        lastHeard = now
-                    }
-                    val smoothed = if (recent.isEmpty()) null else {
-                        val c = recent.map { it.cents }.sorted()[recent.size / 2]
-                        val f = recent.map { it.frequency }.sorted()[recent.size / 2]
-                        TuningReading(recent.last().string, f, c)
-                    }
-                    val live = reading != null || now - lastHeard < 250
-                    if (!live && now - lastHeard > HOLD_MS) recent.clear()
+                    val out = tracker.process(floats, n, now)
+                    val smoothed = out.reading
+                    val live = out.live
 
                     // A string counts as tuned after staying within tolerance for a moment.
                     var tuned = _state.value.tuned
@@ -118,7 +100,7 @@ class TunerViewModel(app: Application) : AndroidViewModel(app) {
                     _state.update {
                         it.copy(
                             level = levelDb.toFloat().coerceIn(0f, 1f),
-                            reading = if (recent.isEmpty()) null else smoothed,
+                            reading = smoothed,
                             live = live,
                             tuned = tuned,
                         )

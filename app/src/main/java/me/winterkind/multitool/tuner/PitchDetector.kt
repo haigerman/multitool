@@ -56,9 +56,9 @@ class PitchDetector(private val inputRate: Int = 48_000) {
     private val decim = 4
     val rate = inputRate / decim
 
-    // Two cascaded high-passes (steeper) and two low-passes (also anti-alias for decimation).
-    private val hp1 = Biquad.highPass(inputRate, 70.0)
-    private val hp2 = Biquad.highPass(inputRate, 70.0)
+    // Four cascaded high-passes (8th order, ≈ −25 dB at 50 Hz mains hum, low E at 82 Hz kept)
+    // and two low-passes (also anti-alias for decimation).
+    private val hp = List(4) { Biquad.highPass(inputRate, 70.0) }
     private val lp1 = Biquad.lowPass(inputRate, 1000.0)
     private val lp2 = Biquad.lowPass(inputRate, 1000.0)
     private var decimCounter = 0
@@ -82,10 +82,27 @@ class PitchDetector(private val inputRate: Int = 48_000) {
     var lastLevel = 0.0
         private set
 
+    /**
+     * Set while a note is being followed: the gate then only needs the signal slightly above the
+     * background, so a fading string stays visible much longer.
+     */
+    var tracking = false
+
+    companion object {
+        /** ≈ −66 dBFS: absolute minimum level of the filtered signal. */
+        const val MIN_LEVEL = 0.0005
+        /** A new note must be this much louder than the background (≈ +6 dB) … */
+        const val GATE_NEW = 2.0
+        /** … a note already being followed only this much (≈ +3 dB). */
+        const val GATE_TRACKING = 1.4
+    }
+
     /** Feeds samples (−1..1) and returns a pitch if the current window holds a clear note. */
     fun process(samples: FloatArray, count: Int = samples.size): Pitch? {
         for (i in 0 until count) {
-            val y = lp2.process(lp1.process(hp2.process(hp1.process(samples[i].toDouble()))))
+            var x = samples[i].toDouble()
+            for (f in hp) x = f.process(x)
+            val y = lp2.process(lp1.process(x))
             if (++decimCounter == decim) {
                 decimCounter = 0
                 ring[writePos] = y
@@ -107,14 +124,14 @@ class PitchDetector(private val inputRate: Int = 48_000) {
         for (v in buf) sum += v * v
         val level = sqrt(sum / window)
         lastLevel = level
-        // Background: quietest 10 % of the last ~8 s (≈ 190 frames at 42 ms). Long enough that a
-        // ringing string does not count as background itself.
-        levels.addLast(level)
-        if (levels.size > 190) levels.removeFirst()
-        noiseFloor = levels.sorted()[levels.size / 10]
-        // Before ~1 s of history exists only the absolute minimum applies.
-        val gate = if (levels.size < 24) 0.002 else maxOf(noiseFloor * 3.0, 0.002)
-        if (level < gate) return null
+        // Gate against the background level. Until ~0.5 s of background is known only the
+        // absolute minimum applies.
+        val factor = if (tracking) GATE_TRACKING else GATE_NEW
+        val gate = if (levels.size < 12) MIN_LEVEL else maxOf(noiseFloor * factor, MIN_LEVEL)
+        if (level < gate) {
+            addBackground(level)
+            return null
+        }
 
         // YIN difference function over the first half of the window
         val w = window - tauMax - 1
@@ -134,7 +151,7 @@ class PitchDetector(private val inputRate: Int = 48_000) {
             diff[tau] = if (running == 0.0) 1.0 else diff[tau] * tau / running
         }
         // First dip below the threshold, then walk down to its minimum
-        val threshold = 0.15
+        val threshold = 0.2
         var tau = tauMin
         var found = -1
         while (tau < tauMax) {
@@ -145,7 +162,10 @@ class PitchDetector(private val inputRate: Int = 48_000) {
             }
             tau++
         }
-        if (found < 0) return null
+        if (found < 0) {
+            addBackground(level)
+            return null
+        }
         // Parabolic interpolation for sub-sample accuracy
         val t = found
         val better = if (t in 1 until tauMax) {
@@ -154,6 +174,18 @@ class PitchDetector(private val inputRate: Int = 48_000) {
             if (denom != 0.0) t + (s2 - s0) / denom else t.toDouble()
         } else t.toDouble()
         val clarity = (1 - diff[t]).coerceIn(0.0, 1.0)
+        if (clarity < 0.6) addBackground(level)
         return Pitch(rate / better, clarity, level)
+    }
+
+    /**
+     * Background level = median of recent frames *without* a clear tone (last ~8 s). Frames
+     * with a note are left out, so playing right after opening the tuner cannot make the note
+     * itself count as background.
+     */
+    private fun addBackground(level: Double) {
+        levels.addLast(level)
+        if (levels.size > 190) levels.removeFirst()
+        noiseFloor = levels.sorted()[levels.size / 2]
     }
 }

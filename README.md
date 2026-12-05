@@ -26,7 +26,9 @@ Android-App für Technikinteressierte im LCARS-Design (Star Trek: TNG/Voyager).
    Taktabweichung je Schlag und Abfallfehler (ms) als Zahl, Skala und klassische
    Zeitwaagen-Spur. Die Auswertung ist mit synthetischen Uhrensignalen getestet.
 5. **Gitarre:** Stimmgerät für Akustikgitarren in Standardstimmung (E2 A2 D3 G3 B3 E4,
-   A4 = 440 Hz). Bandpass 70–1000 Hz und adaptives Noise-Gate gegen Hintergrundgeräusche,
+   A4 = 440 Hz). Bandpass 70–1000 Hz (8. Ordnung gegen Netzbrummen) und adaptives Noise-Gate
+   gegen Hintergrundgeräusche, empfindlich bis ca. −66 dBFS, leise und ausklingende Saiten bleiben
+   sichtbar;
    Tonhöhe per YIN-Algorithmus, Saite wird automatisch erkannt. Zeigt Abweichung in Cent,
    „zu tief / gestimmt / zu hoch“ und welche Saiten bereits gestimmt sind.
 

@@ -14,6 +14,10 @@ import me.winterkind.multitool.clock.ClockViewModel
 import me.winterkind.multitool.clock.SntpResult
 import me.winterkind.multitool.speedtest.Phase
 import me.winterkind.multitool.timegrapher.BeatResult
+import me.winterkind.multitool.tuner.GuitarTuning
+import me.winterkind.multitool.tuner.TunerScreen
+import me.winterkind.multitool.tuner.TunerState
+import me.winterkind.multitool.tuner.TuningReading
 import me.winterkind.multitool.timegrapher.TimegrapherScreen
 import me.winterkind.multitool.timegrapher.TimegrapherState
 import me.winterkind.multitool.timegrapher.TracePoint
@@ -107,6 +111,29 @@ class ScreenshotTest {
             }
             }
         }
+    }
+
+    private fun tunerShot(reading: TuningReading?, tuned: Set<Int>) = paparazzi.snapshot {
+        WithFakeResultRegistry {
+            LcarsFrame(Section.TUNER, {}, 0, false) {
+                TunerScreen(
+                    TunerState(running = true, level = 0.6f, reading = reading, live = reading != null, tuned = tuned),
+                    onStart = {}, onToggle = {}, onReset = {}, permissionCheck = { true }, autoStart = false,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun tunerTooLow() {
+        val a = GuitarTuning.STANDARD[1]
+        tunerShot(TuningReading(a, a.frequency * 0.99, -17.4), setOf(6))
+    }
+
+    @Test
+    fun tunerInTune() {
+        val g = GuitarTuning.STANDARD[3]
+        tunerShot(TuningReading(g, g.frequency * 1.0005, 0.9), setOf(6, 5, 4, 3))
     }
 
     @Test

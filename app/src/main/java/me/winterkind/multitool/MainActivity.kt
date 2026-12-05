@@ -19,6 +19,8 @@ import me.winterkind.multitool.speedtest.SpeedtestScreen
 import me.winterkind.multitool.speedtest.SpeedtestViewModel
 import me.winterkind.multitool.timegrapher.TimegrapherScreen
 import me.winterkind.multitool.timegrapher.TimegrapherViewModel
+import me.winterkind.multitool.tuner.TunerScreen
+import me.winterkind.multitool.tuner.TunerViewModel
 import me.winterkind.multitool.ui.Lcars
 import me.winterkind.multitool.wifi.WifiScreen
 import me.winterkind.multitool.wifi.bandColor
@@ -29,6 +31,7 @@ enum class Section(val code: String, val title: String) {
     WIFI("02-WLAN", "WiFi Scanner"),
     CLOCK("03-Zeit", "Atomuhr"),
     TIMEGRAPHER("04-Gang", "Zeitwaage"),
+    TUNER("05-Ton", "Gitarre"),
 }
 
 class MainActivity : ComponentActivity() {
@@ -36,6 +39,7 @@ class MainActivity : ComponentActivity() {
     private val speedVm: SpeedtestViewModel by viewModels()
     private val wifiVm: WifiViewModel by viewModels()
     private val timegrapherVm: TimegrapherViewModel by viewModels()
+    private val tunerVm: TunerViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -50,6 +54,7 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         // Never keep the microphone open in the background.
         timegrapherVm.stop()
+        tunerVm.stop()
     }
 
     @Composable
@@ -61,6 +66,7 @@ class MainActivity : ComponentActivity() {
         BackHandler(section != Section.SPEEDTEST) {
             if (wifiDetail) wifiVm.closeDetail() else {
                 timegrapherVm.stop()
+                tunerVm.stop()
                 section = Section.SPEEDTEST
             }
         }
@@ -70,6 +76,7 @@ class MainActivity : ComponentActivity() {
             onSelect = {
                 if (it == section && wifiDetail) wifiVm.closeDetail()
                 if (it != Section.TIMEGRAPHER) timegrapherVm.stop() // release the microphone
+                if (it != Section.TUNER) tunerVm.stop()
                 section = it
             },
             offsetMs = clock.offsetMs,
@@ -87,6 +94,10 @@ class MainActivity : ComponentActivity() {
                 Section.TIMEGRAPHER -> {
                     val s by timegrapherVm.state.collectAsStateWithLifecycle()
                     TimegrapherScreen(timegrapherVm, s)
+                }
+                Section.TUNER -> {
+                    val s by tunerVm.state.collectAsStateWithLifecycle()
+                    TunerScreen(tunerVm, s)
                 }
             }
         }

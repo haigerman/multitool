@@ -2,9 +2,9 @@
 
 Android-App für Technikinteressierte im LCARS-Design (Star Trek: TNG/Voyager).
 
-| Speedtest | WiFi Scanner | Atomuhr | Zeitwaage |
-|---|---|---|---|
-| ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_speedtest.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_wifi.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_clock.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timegrapher.png) |
+| Speedtest | WiFi Scanner | Atomuhr | Zeitwaage | Gitarre |
+|---|---|---|---|---|
+| ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_speedtest.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_wifi.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_clock.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timegrapher.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_tunerTooLow.png) |
 
 ## Funktionen
 
@@ -25,6 +25,10 @@ Android-App für Technikinteressierte im LCARS-Design (Star Trek: TNG/Voyager).
    Schlagzahl (18.000–36.000 A/h) automatisch und zeigt Gang (s/Tag, COSC-Bereich markiert),
    Taktabweichung je Schlag und Abfallfehler (ms) als Zahl, Skala und klassische
    Zeitwaagen-Spur. Die Auswertung ist mit synthetischen Uhrensignalen getestet.
+5. **Gitarre:** Stimmgerät für Akustikgitarren in Standardstimmung (E2 A2 D3 G3 B3 E4,
+   A4 = 440 Hz). Bandpass 70–1000 Hz und adaptives Noise-Gate gegen Hintergrundgeräusche,
+   Tonhöhe per YIN-Algorithmus, Saite wird automatisch erkannt. Zeigt Abweichung in Cent,
+   „zu tief / gestimmt / zu hoch“ und welche Saiten bereits gestimmt sind.
 
 ## Build
 

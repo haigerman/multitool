@@ -62,6 +62,7 @@ class TimegrapherViewModel(app: Application) : AndroidViewModel(app) {
         if (job?.isActive == true) return
         _state.update { it.copy(running = true, error = null, result = null, ticksHeard = 0, elapsedSec = 0.0, detectedBph = null) }
         job = viewModelScope.launch(Dispatchers.IO) {
+            val me = coroutineContext[Job]
             val am = getApplication<Application>().getSystemService(Context.AUDIO_SERVICE) as AudioManager
             // UNPROCESSED skips noise suppression and AGC, which would smear the clicks.
             val raw = am.getProperty(AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED) == "true"
@@ -137,7 +138,8 @@ class TimegrapherViewModel(app: Application) : AndroidViewModel(app) {
             } finally {
                 runCatching { rec.stop() }
                 rec.release()
-                _state.update { it.copy(running = false, level = 0f) }
+                // Only report "stopped" if no newer recording has been started meanwhile.
+                if (job == null || job === me) _state.update { it.copy(running = false, level = 0f) }
             }
         }
     }

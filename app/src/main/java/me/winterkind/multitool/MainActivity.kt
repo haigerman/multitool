@@ -18,6 +18,8 @@ import me.winterkind.multitool.clock.ClockScreen
 import me.winterkind.multitool.clock.ClockViewModel
 import me.winterkind.multitool.speedtest.SpeedtestScreen
 import me.winterkind.multitool.speedtest.SpeedtestViewModel
+import me.winterkind.multitool.qr.QrScreen
+import me.winterkind.multitool.qr.QrViewModel
 import me.winterkind.multitool.timegrapher.TimegrapherScreen
 import me.winterkind.multitool.timegrapher.TimegrapherViewModel
 import me.winterkind.multitool.timer.TimerScreen
@@ -38,6 +40,7 @@ enum class Section(val code: String, val title: String) {
     TIMEGRAPHER("04-Gang", "Zeitwaage"),
     TUNER("05-Ton", "Gitarre"),
     TIMER("06-Takt", "Intervall"),
+    QR("07-QR", "QR-Code"),
 }
 
 class MainActivity : ComponentActivity() {
@@ -47,6 +50,7 @@ class MainActivity : ComponentActivity() {
     private val timegrapherVm: TimegrapherViewModel by viewModels()
     private val tunerVm: TunerViewModel by viewModels()
     private val timerVm: TimerViewModel by viewModels()
+    private val qrVm: QrViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -117,6 +121,10 @@ class MainActivity : ComponentActivity() {
                     TunerScreen(tunerVm, s)
                 }
                 Section.TIMER -> TimerScreen(timerVm, timer)
+                Section.QR -> {
+                    val s by qrVm.state.collectAsStateWithLifecycle()
+                    QrScreen(qrVm, s)
+                }
             }
         }
     }

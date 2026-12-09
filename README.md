@@ -2,9 +2,9 @@
 
 Android-App für Technikinteressierte im LCARS-Design (Star Trek: TNG/Voyager).
 
-| Speedtest | WiFi Scanner | Atomuhr | Zeitwaage | Gitarre | Intervall |
-|---|---|---|---|---|---|
-| ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_speedtest.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_wifi.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_clock.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timegrapher.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_tunerTooLow.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timerRunning.png) |
+| Speedtest | WiFi Scanner | Atomuhr | Zeitwaage | Gitarre | Intervall | QR-Code |
+|---|---|---|---|---|---|---|
+| ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_speedtest.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_wifi.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_clock.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timegrapher.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_tunerTooLow.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timerRunning.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_qrGenerator.png) |
 
 ## Funktionen
 
@@ -36,6 +36,15 @@ Android-App für Technikinteressierte im LCARS-Design (Star Trek: TNG/Voyager).
    Vorlagen: Tabata, Dehnen, HIIT 40/20). Großer Countdown mit Phasenfarbe, Ablauf- und
    Rundenanzeige, Pause/Überspringen/Stopp. Eigene, im Code erzeugte Signaltöne im Stil einer
    Bordkonsole: Los, Pause, Countdown in den letzten 3 Sekunden, Abschluss.
+7. **QR-Code:** QR-Code-Generator mit allen Gestaltungsoptionen der Web-App
+   [haigerman/qr-generator](https://github.com/haigerman/qr-generator): sechs Muster, fünf
+   Eckrahmen und vier Eckmitten, Farbvorlagen, Farbverlauf (linear/kreisförmig), eigene
+   Eckfarbe, transparenter Hintergrund, Logo (Größe, Abstand, Punkte ausblenden), runde Form,
+   Fehlerkorrektur, Rand und abgerundeter Hintergrund. Links, E-Mail-Adressen und
+   Telefonnummern werden erkannt; jeder Code wird nach jeder Änderung auf Lesbarkeit geprüft.
+   Export als PNG, JPG oder SVG (512–4096 px): Teilen an andere Apps (WhatsApp, Signal,
+   E-Mail, OpenCloud …), Speichern in Bilder/Intrepid bzw. Download/Intrepid oder
+   „Speichern unter …“.
 
 ## Build
 
@@ -57,6 +66,10 @@ Benötigte Repository-Secrets, gleich wie in den anderen Projekten:
 Die App hält den Bildschirm an, solange sie im Vordergrund ist.
 
 ## Lizenzen
+
+QR-Code-Zeichnung portiert aus [qr-code-styling](https://github.com/kozakdenys/qr-code-styling)
+1.9.2 von Denys Kozak (MIT, `LICENSE-qr-code-styling.txt`); QR-Kodierung und Lesbarkeitstest mit
+[ZXing](https://github.com/zxing/zxing) (Apache-2.0).
 
 Hersteller-Datenbank: IEEE OUI-Register über das npm-Paket *oui-data* (BSD-2-Clause,
 `app/src/main/assets/oui-LICENSE.txt`).

@@ -12,6 +12,13 @@ import me.winterkind.multitool.clock.ClockScreen
 import me.winterkind.multitool.clock.ClockState
 import me.winterkind.multitool.clock.ClockViewModel
 import me.winterkind.multitool.clock.SntpResult
+import me.winterkind.multitool.qr.COLOR_PRESETS
+import me.winterkind.multitool.qr.QrInput
+import me.winterkind.multitool.qr.QrRenderer
+import me.winterkind.multitool.qr.QrScreen
+import me.winterkind.multitool.qr.QrSettings
+import me.winterkind.multitool.qr.QrUiState
+import me.winterkind.multitool.qr.ScanState
 import me.winterkind.multitool.speedtest.Phase
 import me.winterkind.multitool.timegrapher.BeatResult
 import me.winterkind.multitool.timer.IntervalPreset
@@ -169,6 +176,21 @@ class ScreenshotTest {
         val run = RunState(p, IntervalSchedule(p).positionAt(elapsed), elapsed, paused = false, finished = false)
         LcarsFrame(Section.TIMER, {}, 0, false, accent = phaseColor(run.position.phase)) {
             TimerScreen(TimerUiState(presets = timerPresets, mode = TimerScreenMode.RUN, run = run), {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+        }
+    }
+
+    @Test
+    fun qrGenerator() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_6.copy(screenHeight = 2400))
+        paparazzi.snapshot {
+            val s = QrSettings(data = "www.winterkind.me").applyPreset(COLOR_PRESETS[7])
+            val text = QrInput.encode(s.data).value
+            val preview = QrRenderer.bitmap(text, s, 720, null)
+            WithFakeResultRegistry {
+                LcarsFrame(Section.QR, {}, 0, false) {
+                    QrScreen(QrUiState(settings = s, preview = preview, scan = ScanState.OK), {}, {}, {}, {}, {}, {}, {})
+                }
+            }
         }
     }
 

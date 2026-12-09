@@ -55,6 +55,7 @@ object Lcars {
     val Red = Color(0xFFCC4444)
     val Mars = Color(0xFFFF5555)
     val Green = Color(0xFF99DD66)
+    val Pink = Color(0xFFCC6699)
     val Dim = Color(0xFF332211)
 
     val Font = FontFamily(

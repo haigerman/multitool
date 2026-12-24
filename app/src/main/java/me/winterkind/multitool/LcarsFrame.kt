@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -108,20 +109,30 @@ private fun Header(code: String, offsetMs: Long, synced: Boolean, color: Color) 
 
 @Composable
 private fun Sidebar(selected: Section, onSelect: (Section) -> Unit, accent: Color) {
-    val colors = listOf(Lcars.Peach, Lcars.Lilac, Lcars.Periwinkle, Lcars.Sky, Lcars.Gold, Lcars.Mars, Lcars.Pink)
-    Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Lcars.Gap)) {
-        Section.entries.forEachIndexed { i, s ->
-            LcarsBlock(
-                label = s.title,
-                color = colors[i % colors.size],
-                selected = s == selected,
-                height = 50.dp,
-                onClick = { onSelect(s) },
-            )
+    val colors = listOf(Lcars.Peach, Lcars.Lilac, Lcars.Periwinkle, Lcars.Sky, Lcars.Gold, Lcars.Mars, Lcars.Pink, Lcars.Orange)
+    // Blocks share the available height (34–64 dp each), so all sections fit on small phones too.
+    BoxWithConstraints(Modifier.fillMaxHeight()) {
+        val n = Section.entries.size
+        val gap = Lcars.Gap
+        val reserved = 40.dp + 40.dp + gap * (n + 1)
+        var blockH = (maxHeight - reserved) / n
+        val showNumberBlock = blockH >= 40.dp
+        if (!showNumberBlock) blockH = (maxHeight - 40.dp - gap * n) / n
+        blockH = blockH.coerceIn(34.dp, 64.dp)
+        Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(gap)) {
+            Section.entries.forEachIndexed { i, s ->
+                LcarsBlock(
+                    label = s.title,
+                    color = colors[i % colors.size],
+                    selected = s == selected,
+                    height = blockH,
+                    onClick = { onSelect(s) },
+                )
+            }
+            // Decorative filler blocks with "random" LCARS numbers.
+            if (showNumberBlock) LcarsBlock("47-${LocalDate.now().dayOfYear}", Lcars.Violet, height = 40.dp)
+            LcarsBlock("NCC-74656", accent, Modifier.weight(1f), height = 40.dp)
         }
-        // Decorative filler blocks with "random" LCARS numbers.
-        LcarsBlock("47-${LocalDate.now().dayOfYear}", Lcars.Violet, height = 40.dp)
-        LcarsBlock("NCC-74656", accent, Modifier.weight(1f), height = 40.dp)
     }
 }
 

@@ -26,6 +26,9 @@ import me.winterkind.multitool.timer.TimerScreen
 import me.winterkind.multitool.timer.TimerScreenMode
 import me.winterkind.multitool.timer.TimerViewModel
 import me.winterkind.multitool.timer.phaseColor
+import me.winterkind.multitool.tricorder.TricorderScreen
+import me.winterkind.multitool.tricorder.TricorderViewModel
+import me.winterkind.multitool.tricorder.modeColor
 import me.winterkind.multitool.tuner.TunerScreen
 import me.winterkind.multitool.tuner.TunerViewModel
 import me.winterkind.multitool.ui.Lcars
@@ -41,6 +44,7 @@ enum class Section(val code: String, val title: String) {
     TUNER("05-Ton", "Gitarre"),
     TIMER("06-Takt", "Intervall"),
     QR("07-QR", "QR-Code"),
+    TRICORDER("08-Sens", "Tricorder"),
 }
 
 class MainActivity : ComponentActivity() {
@@ -51,6 +55,7 @@ class MainActivity : ComponentActivity() {
     private val tunerVm: TunerViewModel by viewModels()
     private val timerVm: TimerViewModel by viewModels()
     private val qrVm: QrViewModel by viewModels()
+    private val tricorderVm: TricorderViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -68,6 +73,7 @@ class MainActivity : ComponentActivity() {
         // Never keep the microphone open in the background.
         timegrapherVm.stop()
         tunerVm.stop()
+        tricorderVm.stop()
     }
 
     @Composable
@@ -77,6 +83,7 @@ class MainActivity : ComponentActivity() {
         val wifi by wifiVm.state.collectAsStateWithLifecycle()
         val wifiDetail = section == Section.WIFI && wifi.selected != null
         val timer by timerVm.state.collectAsStateWithLifecycle()
+        val tricorderMode = tricorderVm.state.collectAsStateWithLifecycle().value.mode
         val timerRun = timer.run?.takeIf { section == Section.TIMER && timer.mode == TimerScreenMode.RUN }
         BackHandler(section != Section.SPEEDTEST) {
             if (wifiDetail) wifiVm.closeDetail()
@@ -84,6 +91,7 @@ class MainActivity : ComponentActivity() {
             else {
                 timegrapherVm.stop()
                 tunerVm.stop()
+                tricorderVm.stop()
                 section = Section.SPEEDTEST
             }
         }
@@ -94,6 +102,7 @@ class MainActivity : ComponentActivity() {
                 if (it == section && wifiDetail) wifiVm.closeDetail()
                 if (it != Section.TIMEGRAPHER) timegrapherVm.stop() // release the microphone
                 if (it != Section.TUNER) tunerVm.stop()
+                if (it != Section.TRICORDER) tricorderVm.stop() // sound only while the tricorder is open
                 section = it
             },
             offsetMs = clock.offsetMs,
@@ -101,6 +110,7 @@ class MainActivity : ComponentActivity() {
             accent = when {
                 wifiDetail -> wifi.selected?.let { bandColor(it.band) } ?: Lcars.Orange
                 timerRun != null -> phaseColor(timerRun.position.phase)
+                section == Section.TRICORDER -> modeColor(tricorderMode)
                 else -> Lcars.Orange
             },
             code = if (wifiDetail) "02-Ziel" else section.code,
@@ -121,6 +131,10 @@ class MainActivity : ComponentActivity() {
                     TunerScreen(tunerVm, s)
                 }
                 Section.TIMER -> TimerScreen(timerVm, timer)
+                Section.TRICORDER -> {
+                    val s by tricorderVm.state.collectAsStateWithLifecycle()
+                    TricorderScreen(tricorderVm, s)
+                }
                 Section.QR -> {
                     val s by qrVm.state.collectAsStateWithLifecycle()
                     QrScreen(qrVm, s)

@@ -2,9 +2,9 @@
 
 Android-App für Technikinteressierte im LCARS-Design (Star Trek: TNG/Voyager).
 
-| Speedtest | WiFi Scanner | Atomuhr | Zeitwaage | Gitarre | Intervall | QR-Code |
-|---|---|---|---|---|---|---|
-| ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_speedtest.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_wifi.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_clock.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timegrapher.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_tunerTooLow.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timerRunning.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_qrGenerator.png) |
+| Speedtest | WiFi Scanner | Atomuhr | Zeitwaage | Gitarre | Intervall | QR-Code | Tricorder |
+|---|---|---|---|---|---|---|---|
+| ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_speedtest.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_wifi.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_clock.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timegrapher.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_tunerTooLow.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_timerRunning.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_qrGenerator.png) | ![](app/src/test/snapshots/images/me.winterkind.multitool_ScreenshotTest_tricorderBio.png) |
 
 ## Funktionen
 
@@ -45,6 +45,11 @@ Android-App für Technikinteressierte im LCARS-Design (Star Trek: TNG/Voyager).
    Export als PNG, JPG oder SVG (512–4096 px): Teilen an andere Apps (WhatsApp, Signal,
    E-Mail, OpenCloud …), Speichern in Bilder/Intrepid bzw. Download/Intrepid oder
    „Speichern unter …“.
+8. **Tricorder:** Tricorder-Attrappe mit den Modi GEO, MET und BIO: rotierender Sensor-Sweep
+   mit Kontakten, Oszilloskop (im BIO-Modus EKG), Frequenzspektrum, LCARS-Zahlenkolonnen und
+   wechselnde Statusmeldungen. Magnetfeld, Luftdruck, Licht und Bewegung kommen aus den
+   Sensoren des Handys, alle anderen Werte sind erfunden. Solange der Tricorder geöffnet ist,
+   läuft der Scanner-Sound in Endlosschleife.
 
 ## Build
 
@@ -66,6 +71,13 @@ Benötigte Repository-Secrets, gleich wie in den anderen Projekten:
 Die App hält den Bildschirm an, solange sie im Vordergrund ist.
 
 ## Lizenzen
+
+**Tricorder-Sound:** „tricorder.mp3“ von **chrishailey** –
+<https://freesound.org/s/632136/> – Lizenz:
+[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+Änderung: für die lückenlose Endlosschleife von MP3 in OGG Vorbis umgewandelt
+(`app/src/main/res/raw/tricorder.ogg`), der Klang selbst ist unverändert. Die Namensnennung
+steht auch in der App unten im Tricorder-Bereich.
 
 QR-Code-Zeichnung portiert aus [qr-code-styling](https://github.com/kozakdenys/qr-code-styling)
 1.9.2 von Denys Kozak (MIT, `LICENSE-qr-code-styling.txt`); QR-Kodierung und Lesbarkeitstest mit

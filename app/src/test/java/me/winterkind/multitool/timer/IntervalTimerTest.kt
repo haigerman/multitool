@@ -98,3 +98,12 @@ class IntervalTimerTest {
         }
     }
 }
+
+class LcarsTextTest {
+    @org.junit.Test
+    fun microSignSurvivesUppercase() {
+        org.junit.Assert.assertEquals("47,3 µT", me.winterkind.multitool.ui.lcarsUpper("47,3 µT"))
+        org.junit.Assert.assertEquals("0,11 µSV/H", me.winterkind.multitool.ui.lcarsUpper("0,11 µSv/h"))
+        org.junit.Assert.assertEquals("GRÜSSE", me.winterkind.multitool.ui.lcarsUpper("Grüße"))
+    }
+}

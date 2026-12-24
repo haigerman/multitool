@@ -67,6 +67,14 @@ object Lcars {
     val Gap: Dp = 4.dp
 }
 
+/**
+ * LCARS capitals. The micro sign (µ, as in µT or µSv/h) must stay as it is: plain uppercase()
+ * turns it into a Greek capital Mu, which looks like an "M".
+ */
+fun lcarsUpper(text: String): String = buildString(text.length) {
+    for (ch in text) if (ch == '\u00B5') append(ch) else append(ch.uppercase())
+}
+
 fun lcarsText(size: TextUnit = 18.sp, color: Color = Lcars.Orange, weight: FontWeight = FontWeight.Normal) =
     TextStyle(fontFamily = Lcars.Font, fontSize = size, color = color, fontWeight = weight, letterSpacing = 1.sp)
 
@@ -81,7 +89,7 @@ fun LText(
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
-        text = text.uppercase(),
+        text = lcarsUpper(text),
         modifier = modifier,
         style = lcarsText(size, color, weight),
         textAlign = align,
@@ -109,8 +117,8 @@ fun LAutoText(
     fitTexts: List<String>? = null,
 ) {
     val measurer = rememberTextMeasurer()
-    val upper = text.uppercase()
-    val candidates = fitTexts?.map { it.uppercase() } ?: listOf(upper)
+    val upper = lcarsUpper(text)
+    val candidates = fitTexts?.map { lcarsUpper(it) } ?: listOf(upper)
     BoxWithConstraints(modifier) {
         val maxPx = constraints.maxWidth
         val bounded = constraints.hasBoundedWidth

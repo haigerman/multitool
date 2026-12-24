@@ -21,6 +21,11 @@ import me.winterkind.multitool.qr.QrUiState
 import me.winterkind.multitool.qr.ScanState
 import me.winterkind.multitool.speedtest.Phase
 import me.winterkind.multitool.timegrapher.BeatResult
+import me.winterkind.multitool.tricorder.SensorReadings
+import me.winterkind.multitool.tricorder.TricorderMode
+import me.winterkind.multitool.tricorder.TricorderScreen
+import me.winterkind.multitool.tricorder.TricorderState
+import me.winterkind.multitool.tricorder.modeColor
 import me.winterkind.multitool.timer.IntervalPreset
 import me.winterkind.multitool.timer.IntervalSchedule
 import me.winterkind.multitool.timer.RunState
@@ -193,6 +198,21 @@ class ScreenshotTest {
             }
         }
     }
+
+    private fun tricorderShot(mode: TricorderMode, t: Float) = paparazzi.snapshot {
+        LcarsFrame(Section.TRICORDER, {}, 0, false, accent = modeColor(mode)) {
+            TricorderScreen(
+                TricorderState(active = true, mode = mode, sensors = SensorReadings(magneticUt = 47.3f, lightLux = 312f, pressureHpa = 1008.6f, motion = 0.12f)),
+                onToggle = {}, onMode = {}, fixedTime = t,
+            )
+        }
+    }
+
+    @Test
+    fun tricorderGeo() = tricorderShot(TricorderMode.GEO, 3.1f)
+
+    @Test
+    fun tricorderBio() = tricorderShot(TricorderMode.BIO, 5.4f)
 
     @Test
     fun clock() = paparazzi.snapshot {
